@@ -28,7 +28,7 @@ Your goal is to build a **DBT project**:
 We will use the **New York City Taxi Trips Dataset**, which contains trip records of taxis in NYC. This dataset is publicly available and can be downloaded using the following:
 
 ```shell
-$ wget https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2026-10.parquet  
+$ curl -LO https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2026-10.parquet
 ```
 
 **Key Columns**:
@@ -52,7 +52,7 @@ Create staging models to clean and enrich the data by:
   - Trip duration in minutes.
 - **Data cleaning**: Remove rows with implausible values (e.g., negative `trip_distance`, `total_amount` ≤ 0).
 - **Additional flags**:
-  - Identify if the trip was prepaid (`payment_type` = 2).
+  - Identify if the trip was paid in cash (`payment_type` = 2).
   - Classify trips based on distance (e.g., short, medium, long).
 
 ### 2. **Data Marts**
@@ -115,18 +115,20 @@ Here are examples of expected output tables:
 
 ---
 
-### Repo qick start
+### Repo quick start
+
+Requirements: [uv](https://docs.astral.sh/uv/) and Python >= 3.11 (`uv` installs it automatically if missing).
 
 ```shell
 $ uv venv
 $ source .venv/bin/activate
 $ uv sync
 # Linux (amd64)
-$ wget https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-linux-amd64.tar.gz && tar -xzf duckdb-cli-linux-amd64.tar.gz && mv duckdb .venv/bin/
+$ curl -LO https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-linux-amd64.tar.gz && tar -xzf duckdb-cli-linux-amd64.tar.gz && mv duckdb .venv/bin/
 # macOS (Intel / Apple Silicon)
-$ wget https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-osx-universal.tar.gz && tar -xzf duckdb-cli-osx-universal.tar.gz && mv duckdb .venv/bin/
+$ curl -LO https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-osx-universal.tar.gz && tar -xzf duckdb-cli-osx-universal.tar.gz && mv duckdb .venv/bin/
 $ uv run dbt deps 
-$ wget  https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2026-10.parquet -P data/raw
+$ curl -L -o data/raw/yellow_tripdata_2026-10.parquet https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2026-10.parquet
 $ uv run dbt run
 13:38:13  Running with dbt=1.12.8
 13:38:13  Registered adapter: duckdb=1.12.0
@@ -135,7 +137,7 @@ $ uv run dbt run
 13:38:13  Concurrency: 1 threads (target='dev')
 13:38:13  
 13:38:13  1 of 1 START sql table model main.staging_yellow_tripdata ...................... [RUN]
-13:38:14  1 of 1 OK created sql table model main.staging_yellow_tripdata ................. [OK in 0.74s]
+13:38:14  1 of 1 OK created sql table model main.staging_yellow_tripdata ................. [OK 4366094 in 0.74s]
 13:38:14  
 13:38:14  Finished running 1 table model in 0 hours 0 minutes and 0.96 seconds (0.96s).
 13:38:14  
@@ -144,6 +146,8 @@ $ uv run dbt run
 13:38:14  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
 
 $ uv run duckdb data/db/yellow_tripdata.duckdb "select  * from staging_yellow_tripdata limit 10"
+```
+
 ---
 
 ### Submission
